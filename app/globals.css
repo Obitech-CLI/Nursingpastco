@@ -147,7 +147,7 @@ main.read-online {
   }
 }
 
-@media screen and (min-width: 3510px) and (max-width: 400px) {
+@media screen and (min-width: 351px) and (max-width: 400px) {
   h2 {
     font-size: 1.3rem;
   }
@@ -189,6 +189,11 @@ main.read-online {
   .pdf-overlay ul {
     width: 600px;
     margin: auto;
+  }
+
+  main.read-online {
+    margin: 8rem auto 10rem;
+    width: 620px;
   }
 }
 
