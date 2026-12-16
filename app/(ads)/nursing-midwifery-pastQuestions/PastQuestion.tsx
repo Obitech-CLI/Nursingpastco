@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronDown, RotateCcw, X } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
 import {
   MidwiferyCoursesType,
   MidwiferyPastQuestionType,
 } from "../../types/types";
 import { getMidwiferyPastQuestions } from "../../lib/midwifery";
 import { ClipLoader } from "react-spinners";
+import PdfViewerWrapper from "@/app/components/PdfViewerWrapper";
 
 type Props = {
   course: MidwiferyCoursesType;
@@ -19,11 +19,11 @@ export function PastQuestion({ course }: Props) {
     MidwiferyPastQuestionType[]
   >([]);
   const [showPdf, setShowPdf] = useState(false);
+  const [openPdf, setOpenPdf] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const router = useRouter();
-
-  const searchParams = useSearchParams();
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
 
   const [error, setError] = useState("");
 
@@ -50,14 +50,6 @@ export function PastQuestion({ course }: Props) {
     }
   };
 
-  const handleView = (title: string, url: string) => {
-    if (!title && !url) return;
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("title", title);
-    params.set("url", url);
-
-    router.push(`/read-pdf?${params}`);
-  };
   return (
     <>
       <button
@@ -87,12 +79,37 @@ export function PastQuestion({ course }: Props) {
               <h3>{course.course}</h3>
               <ul>
                 {pastQuestions.map((p) => (
-                  <li key={p.id} onClick={() => handleView(p.title, p.pdf)}>
+                  <li
+                    key={p.id}
+                    onClick={() => {
+                      setTitle(p.title);
+                      setUrl(p.pdf);
+                      setOpenPdf(true);
+                    }}
+                  >
                     {p.title}
                   </li>
                 ))}
               </ul>
             </>
+          ) : null}
+
+          {openPdf && title && url ? (
+            <div className="overlay-new">
+              <button
+                type="button"
+                className="cancel"
+                onClick={() => {
+                  setOpenPdf(false);
+                  setTitle("");
+                  setUrl("");
+                }}
+              >
+                <X />
+              </button>
+              <h4 style={{ textAlign: "center" }}>{title}</h4>
+              <PdfViewerWrapper url={url} />
+            </div>
           ) : null}
 
           {error && pastQuestions.length === 0 ? (
