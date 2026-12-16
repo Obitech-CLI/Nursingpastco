@@ -31,9 +31,12 @@ export function PastQuestion({ pastQuestions, course }: Props) {
   }, [course]);
 
   const handleView = (title: string, url: string) => {
-    router.push(
-      `/read-pdf?title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
-    );
+    if (!title && !url) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("title", title);
+    params.set("url", url);
+
+    router.push(`/read-pdf?${params}`);
   };
   return (
     <div className="select">

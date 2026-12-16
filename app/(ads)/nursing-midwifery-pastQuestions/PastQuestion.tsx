@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, RotateCcw, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   MidwiferyCoursesType,
   MidwiferyPastQuestionType,
@@ -22,6 +22,8 @@ export function PastQuestion({ course }: Props) {
   const [loading, setLoading] = useState(false);
 
   const router = useRouter();
+
+  const searchParams = useSearchParams();
 
   const [error, setError] = useState("");
 
@@ -49,9 +51,12 @@ export function PastQuestion({ course }: Props) {
   };
 
   const handleView = (title: string, url: string) => {
-    router.push(
-      `/read-pdf?title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
-    );
+    if (!title && !url) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("title", title);
+    params.set("url", url);
+
+    router.push(`/read-pdf?${params}`);
   };
   return (
     <>

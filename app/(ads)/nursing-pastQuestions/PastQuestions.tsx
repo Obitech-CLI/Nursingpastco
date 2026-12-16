@@ -22,11 +22,11 @@ export default async function PastQuestions({
 
   return (
     <div className={styles.pastQuestions}>
-      {res.error && (
+      {res.error && res.pastQuestions?.length === 0 ? (
         <div className="retry">
           <p>{res.error}</p>
         </div>
-      )}
+      ) : null}
       {res.pastQuestions && (
         <>
           {res.pastQuestions.length > 0 && (

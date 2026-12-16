@@ -3,11 +3,11 @@ import ReadPDF from "./Read";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ url?: string; title?: string }>;
+  searchParams: Promise<{ url: string; title: string }>;
 }) {
   const { url, title } = await searchParams;
 
-  if (!url || !title)
+  if (!url && !title)
     return (
       <main>
         <h2>read online</h2>

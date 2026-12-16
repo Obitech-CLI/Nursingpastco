@@ -3,7 +3,7 @@
 import { getNMCPastQuestions } from "@/app/lib/nmc";
 import { NMCCourseType, NMCPastQuestionType } from "@/app/types/types";
 import { ChevronDown, RotateCcw, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ClipLoader } from "react-spinners";
 
@@ -14,6 +14,8 @@ export default function PastQuestion({ course }: { course: NMCCourseType }) {
   const [show, setShow] = useState(false);
 
   const router = useRouter();
+
+  const searchParams = useSearchParams();
 
   const fetchPastQuestions = async () => {
     try {
@@ -34,9 +36,12 @@ export default function PastQuestion({ course }: { course: NMCCourseType }) {
   };
 
   const handleView = (title: string, url: string) => {
-    router.push(
-      `/read-pdf?title=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
-    );
+    if (!title && !url) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("title", title);
+    params.set("url", url);
+
+    router.push(`/read-pdf?${params}`);
   };
   return (
     <>

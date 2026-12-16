@@ -5,7 +5,7 @@ import { TextbookType } from "../../types/types";
 import { BookOpen, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import PdfViewerWrapper from "../../components/PdfViewerWrapper";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type Prop = {
   textbook: TextbookType;
@@ -13,6 +13,9 @@ type Prop = {
 
 export function TextBook({ textbook }: Prop) {
   const [showPdf, setShowPdf] = useState(0);
+
+  const searchParams = useSearchParams();
+
   useEffect(() => {
     document.body.style.overflow = showPdf ? "hidden" : "auto";
 
@@ -24,7 +27,12 @@ export function TextBook({ textbook }: Prop) {
   const router = useRouter();
 
   const handleView = (title: string, url: string) => {
-    router.push(`/read-pdf?title=${title}&url=${encodeURIComponent(url)}`);
+    if (!title && !url) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("title", title);
+    params.set("url", url);
+
+    router.push(`/read-pdf?${params}`);
   };
   return (
     <div>

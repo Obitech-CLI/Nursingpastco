@@ -118,7 +118,7 @@ export function SearchInstituition({
                   ))}
                 </ul>
               )}
-              {instituitionError && (
+              {instituitionError && instituitions.length === 0 ? (
                 <>
                   <div className="retry">
                     <p>{instituitionError}</p>
@@ -128,7 +128,7 @@ export function SearchInstituition({
                     </button>
                   </div>
                 </>
-              )}
+              ) : null}
             </>
           )}
         </div>
