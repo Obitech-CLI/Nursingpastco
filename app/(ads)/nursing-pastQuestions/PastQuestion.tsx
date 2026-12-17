@@ -15,11 +15,7 @@ export function PastQuestion({ pastQuestions, course }: Props) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
-
   const [showPdf, setShowPdf] = useState(0);
-  const [openPdf, setOpenPdf] = useState(false);
 
   const handleExit = () => {
     const params = new URLSearchParams(searchParams.toString());
@@ -27,13 +23,22 @@ export function PastQuestion({ pastQuestions, course }: Props) {
     router.replace(`/nursing-pastQuestions?${params}`);
   };
 
+  const handleRead = (title: string, url: string) => {
+    if (!title && url) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("title", title);
+    params.set("url", url);
+
+    router.push(`/read-pdf?${params}`);
+  };
+
   useEffect(() => {
-    document.body.style.overflow = showPdf || openPdf ? "hidden" : "auto";
+    document.body.style.overflow = showPdf ? "hidden" : "auto";
 
     return () => {
       document.body.style.overflow = "auto";
     };
-  }, [showPdf, openPdf]);
+  }, [showPdf]);
 
   return (
     <div className="select">
@@ -52,9 +57,7 @@ export function PastQuestion({ pastQuestions, course }: Props) {
               >
                 <li
                   onClick={() => {
-                    setTitle(pastQuestion.title);
-                    setUrl(pastQuestion.pdf);
-                    setOpenPdf(true);
+                    handleRead(pastQuestion.title, pastQuestion.pdf);
                   }}
                 >
                   {pastQuestion.title}
@@ -62,23 +65,6 @@ export function PastQuestion({ pastQuestions, course }: Props) {
               </div>
             ))}
           </ul>
-          {openPdf && title && url ? (
-            <div className="overlay-new">
-              <button
-                type="button"
-                className="cancel"
-                onClick={() => {
-                  setOpenPdf(false);
-                  setTitle("");
-                  setUrl("");
-                }}
-              >
-                <X />
-              </button>
-              <h4 style={{ textAlign: "center" }}>{title}</h4>
-              <PdfViewerWrapper url={url} />
-            </div>
-          ) : null}
         </>
       )}
     </div>

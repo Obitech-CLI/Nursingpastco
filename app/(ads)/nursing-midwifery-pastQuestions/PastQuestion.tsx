@@ -9,6 +9,7 @@ import {
 import { getMidwiferyPastQuestions } from "../../lib/midwifery";
 import { ClipLoader } from "react-spinners";
 import PdfViewerWrapper from "@/app/components/PdfViewerWrapper";
+import { useRouter, useSearchParams } from "next/navigation";
 
 type Props = {
   course: MidwiferyCoursesType;
@@ -19,11 +20,7 @@ export function PastQuestion({ course }: Props) {
     MidwiferyPastQuestionType[]
   >([]);
   const [showPdf, setShowPdf] = useState(false);
-  const [openPdf, setOpenPdf] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
 
   const [error, setError] = useState("");
 
@@ -48,6 +45,18 @@ export function PastQuestion({ course }: Props) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const handleRead = (title: string, url: string) => {
+    if (!title && url) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("title", title);
+    params.set("url", url);
+
+    router.push(`/read-pdf?${params}`);
   };
 
   return (
@@ -82,9 +91,7 @@ export function PastQuestion({ course }: Props) {
                   <li
                     key={p.id}
                     onClick={() => {
-                      setTitle(p.title);
-                      setUrl(p.pdf);
-                      setOpenPdf(true);
+                      handleRead(p.title, p.pdf);
                     }}
                   >
                     {p.title}
@@ -92,24 +99,6 @@ export function PastQuestion({ course }: Props) {
                 ))}
               </ul>
             </>
-          ) : null}
-
-          {openPdf && title && url ? (
-            <div className="overlay-new">
-              <button
-                type="button"
-                className="cancel"
-                onClick={() => {
-                  setOpenPdf(false);
-                  setTitle("");
-                  setUrl("");
-                }}
-              >
-                <X />
-              </button>
-              <h4 style={{ textAlign: "center" }}>{title}</h4>
-              <PdfViewerWrapper url={url} />
-            </div>
           ) : null}
 
           {error && pastQuestions.length === 0 ? (
